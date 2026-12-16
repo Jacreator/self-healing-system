@@ -1,0 +1,135 @@
+[
+  {
+    "kind": "repair",
+    "timestamp": 1797439138.043038,
+    "alert_id": "94b664fc",
+    "repair_id": "f37f1acc",
+    "action": "reroute_traffic",
+    "rationale": "The system detected a 'critical' severity anomaly (score: 0.94). The metric 'response_time_ms' showed the highest deviation from normal. Based on learned repair policies, 'reroute_traffic' was selected as it historically reduces recovery time for this pattern.",
+    "confidence": "medium",
+    "audit_trail": {
+      "anomaly_score": 0.9392,
+      "severity": "critical",
+      "trigger_feature": "response_time_ms",
+      "trigger_value": 528.5388590976931,
+      "trigger_z_score": 12.62,
+      "mode": "heuristic"
+    },
+    "fault_type": "cpu_spike",
+    "step": 80
+  },
+  {
+    "kind": "repair",
+    "timestamp": 1797439149.181033,
+    "alert_id": "77bd5d81",
+    "repair_id": "cfe6f5ec",
+    "action": "clear_cache",
+    "rationale": "The system detected a 'medium' severity anomaly (score: 0.75). The metric 'gc_pause_ms' showed the highest deviation from normal. Based on learned repair policies, 'clear_cache' was selected as it historically reduces recovery time for this pattern.",
+    "confidence": "medium",
+    "audit_trail": {
+      "anomaly_score": 0.7472,
+      "severity": "medium",
+      "trigger_feature": "gc_pause_ms",
+      "trigger_value": 72.03810964318326,
+      "trigger_z_score": 22.35,
+      "mode": "heuristic"
+    },
+    "fault_type": "memory_leak",
+    "step": 83
+  },
+  {
+    "kind": "repair",
+    "timestamp": 1797439159.695817,
+    "alert_id": "d483e12d",
+    "repair_id": "01f9edba",
+    "action": "reroute_traffic",
+    "rationale": "The system detected a 'critical' severity anomaly (score: 0.99). The metric 'network_latency' showed the highest deviation from normal. Based on learned repair policies, 'reroute_traffic' was selected as it historically reduces recovery time for this pattern.",
+    "confidence": "high",
+    "audit_trail": {
+      "anomaly_score": 0.9949,
+      "severity": "critical",
+      "trigger_feature": "network_latency",
+      "trigger_value": 2213.6952176740215,
+      "trigger_z_score": 438.74,
+      "mode": "heuristic"
+    },
+    "fault_type": "network_partition",
+    "step": 80
+  },
+  {
+    "kind": "repair",
+    "timestamp": 1797439170.808984,
+    "alert_id": "67fe9c43",
+    "repair_id": "97216471",
+    "action": "throttle_requests",
+    "rationale": "The system detected a 'critical' severity anomaly (score: 0.99). The metric 'error_rate' showed the highest deviation from normal. Based on learned repair policies, 'throttle_requests' was selected as it historically reduces recovery time for this pattern.",
+    "confidence": "high",
+    "audit_trail": {
+      "anomaly_score": 0.9945,
+      "severity": "critical",
+      "trigger_feature": "error_rate",
+      "trigger_value": 27.510294730745336,
+      "trigger_z_score": 25.51,
+      "mode": "heuristic"
+    },
+    "fault_type": "high_error_rate",
+    "step": 80
+  },
+  {
+    "kind": "repair",
+    "timestamp": 1797439181.618185,
+    "alert_id": "e1964e65",
+    "repair_id": "42b1eeb9",
+    "action": "throttle_requests",
+    "rationale": "The system detected a 'high' severity anomaly (score: 0.84). The metric 'error_rate' showed the highest deviation from normal. Based on learned repair policies, 'throttle_requests' was selected as it historically reduces recovery time for this pattern.",
+    "confidence": "high",
+    "audit_trail": {
+      "anomaly_score": 0.8432,
+      "severity": "high",
+      "trigger_feature": "error_rate",
+      "trigger_value": 87.85446671665665,
+      "trigger_z_score": 85.85,
+      "mode": "heuristic"
+    },
+    "fault_type": "service_crash",
+    "step": 82
+  },
+  {
+    "kind": "repair",
+    "timestamp": 1797439191.9909189,
+    "alert_id": "e0af2ec7",
+    "repair_id": "4e735603",
+    "action": "increase_resources",
+    "rationale": "The system detected a 'medium' severity anomaly (score: 0.77). The metric 'disk_io' showed the highest deviation from normal. Based on learned repair policies, 'increase_resources' was selected as it historically reduces recovery time for this pattern.",
+    "confidence": "high",
+    "audit_trail": {
+      "anomaly_score": 0.7693,
+      "severity": "medium",
+      "trigger_feature": "disk_io",
+      "trigger_value": 408.22191730678935,
+      "trigger_z_score": 35.82,
+      "mode": "heuristic"
+    },
+    "fault_type": "disk_overload",
+    "step": 80
+  },
+  {
+    "kind": "repair",
+    "timestamp": 1797439202.50057,
+    "alert_id": "0acf9fd4",
+    "repair_id": "848ddcbd",
+    "action": "scale_replicas",
+    "rationale": "The system detected a 'critical' severity anomaly (score: 0.98). The metric 'thread_count' showed the highest deviation from normal. Based on learned repair policies, 'scale_replicas' was selected as it historically reduces recovery time for this pattern.",
+    "confidence": "medium",
+    "audit_trail": {
+      "anomaly_score": 0.9802,
+      "severity": "critical",
+      "trigger_feature": "thread_count",
+      "trigger_value": 480.04284718998275,
+      "trigger_z_score": 26.67,
+      "mode": "heuristic"
+    },
+    "fault_type": "thread_exhaustion",
+    "step": 81
+  }
+]

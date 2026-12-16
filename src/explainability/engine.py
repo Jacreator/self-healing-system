@@ -164,7 +164,8 @@ class ExplainabilityEngine:
         readable = []
         for feat, weight in feature_weights:
             direction = "elevated" if weight > 0 else "suppressed"
-            feat_clean = feat.split(" ")[0] if " " in feat else feat
+            # LIME labels look like "43.15 < disk_io <= 50.15"; pull out the feature name
+            feat_clean = next((n for n in FEATURE_NAMES if n in feat), feat)
             readable.append(f"'{feat_clean}' is {direction} (contribution: {weight:+.3f})")
 
         return {
@@ -173,7 +174,8 @@ class ExplainabilityEngine:
             "alert_id": alert.get("alert_id"),
             "anomaly_score": alert.get("anomaly_score"),
             "severity": alert.get("severity"),
-            "decision": "FAULT DETECTED" if alert.get("anomaly_score", 0) >= 0.65 else "NORMAL",
+            # This is only called for windows the detector has already flagged
+            "decision": "FAULT DETECTED",
             "top_contributing_features": feature_weights,
             "human_readable": "; ".join(readable),
             "lime_available": LIME_AVAILABLE and self._lime_explainer is not None,

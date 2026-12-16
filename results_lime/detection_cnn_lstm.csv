@@ -1,0 +1,8 @@
+tp,fp,fn,tn,alerts,precision,recall,f1,fault_type,windows,delay_steps
+80,1,0,70,81,0.9877,1.0,0.9938,cpu_spike,151,0
+76,1,4,70,77,0.987,0.95,0.9682,memory_leak,151,3
+80,2,0,69,82,0.9756,1.0,0.9877,network_partition,151,0
+80,1,0,70,81,0.9877,1.0,0.9938,high_error_rate,151,0
+78,1,2,70,79,0.9873,0.975,0.9811,service_crash,151,2
+80,1,0,70,81,0.9877,1.0,0.9938,disk_overload,151,0
+79,3,1,68,82,0.9634,0.9875,0.9753,thread_exhaustion,151,1
