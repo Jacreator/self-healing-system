@@ -37,6 +37,8 @@ class FaultDetectorModel:
         self.threshold = threshold
         self.model_dir = Path(model_dir)
         self.model_dir.mkdir(parents=True, exist_ok=True)
+        self.history_path = Path("results") / "training_history.csv"
+        self.history_path.parent.mkdir(parents=True, exist_ok=True)
         self.model = None
         self._is_trained = False
 
@@ -106,6 +108,8 @@ class FaultDetectorModel:
                 str(self.model_dir / "detector_best.h5"),
                 save_best_only=True,
             ),
+            # Must come after ReduceLROnPlateau so learning_rate is in the logs
+            callbacks.CSVLogger(str(self.history_path)),
         ]
 
         validation_data = (X_val, y_val) if X_val is not None else None

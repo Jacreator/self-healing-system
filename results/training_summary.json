@@ -1,0 +1,5 @@
+{
+  "epochs_run": 11,
+  "best_epoch": 6,
+  "best_val_loss": 0.008411376737058163
+}

@@ -10,6 +10,7 @@ Usage:
 import sys
 import argparse
 import os
+import numpy as np
 
 # Ensure src is on the path
 sys.path.insert(0, os.path.dirname(__file__))
@@ -33,7 +34,49 @@ def start_api():
     )
 
 
+class _Tee:
+    """Write everything to both the screen and a log file."""
+
+    def __init__(self, *streams):
+        self._streams = streams
+
+    def close(self):
+        # Leave the real screen streams open; the log file is closed in train_models()
+        self.flush()
+
+    def fileno(self):
+        return self._streams[0].fileno()
+    
+    def write(self, data):
+        for s in self._streams:
+            s.write(data)
+        return len(data)
+
+    def flush(self):
+        for s in self._streams:
+            s.flush()
+
+    def isatty(self):
+        return False
+
+
 def train_models():
+    from datetime import datetime
+    os.makedirs("logs", exist_ok=True)
+    log_path = os.path.join("logs", f"training_{datetime.now():%Y%m%d_%H%M%S}.log")
+    log_file = open(log_path, "w", encoding="utf-8")
+    old_stdout, old_stderr = sys.stdout, sys.stderr
+    sys.stdout = _Tee(old_stdout, log_file)
+    sys.stderr = _Tee(old_stderr, log_file)
+    try:
+        _train_models()
+    finally:
+        sys.stdout, sys.stderr = old_stdout, old_stderr
+        log_file.close()
+        print(f"[Train] Training log saved to {log_path}")
+
+
+def _train_models():
     print("\n[Train] Starting model training pipeline...\n")
 
     # 1. Generate data
@@ -54,6 +97,21 @@ def train_models():
     detector.save()
     print(f"[Train] Detector trained. Final val accuracy: {history.get('val_accuracy', ['?'])[-1]}")
 
+    if "val_loss" in history:
+        import json
+        val_loss = history["val_loss"]
+        best_idx = min(range(len(val_loss)), key=lambda i: val_loss[i])
+        summary = {
+            "epochs_run": len(val_loss),
+            "best_epoch": best_idx + 1,
+            "best_val_loss": float(val_loss[best_idx]),
+        }
+        os.makedirs("results", exist_ok=True)
+        with open(os.path.join("results", "training_summary.json"), "w") as f:
+            json.dump(summary, f, indent=2)
+        print(f"[Train] Best epoch: {summary['best_epoch']} "
+            f"(val_loss={summary['best_val_loss']:.4f}) of {summary['epochs_run']}")
+
     # 3. Fit explainability
     from src.explainability.engine import ExplainabilityEngine
     xai = ExplainabilityEngine()
@@ -69,7 +127,6 @@ def train_models():
 
 def run_simulation():
     print("\n[Simulate] Running fault injection demo...\n")
-    import numpy as np
     from src.detector.model import FaultDetectorModel
     from src.detector.service import FaultDetectorService
     from src.repair.coordinator import RepairCoordinator

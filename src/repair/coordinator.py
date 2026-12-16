@@ -209,6 +209,11 @@ class RepairCoordinator:
             gamma=0.99,
             verbose=1,
         )
+        try:
+            from stable_baselines3.common.logger import configure
+            self._rl_agent.set_logger(configure("results/ppo", ["stdout", "csv"]))
+        except Exception as e:
+            print(f"[Repair] Could not set up PPO CSV logging: {e}")
         self._rl_agent.learn(total_timesteps=total_timesteps)
         self._rl_agent.save(f"{self.model_dir}/repair_agent")
         print("[Repair] PPO agent trained and saved.")
