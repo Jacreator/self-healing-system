@@ -1,0 +1,8 @@
+fault_type,repairs,successful,success_rate,mean_duration_s,actions
+cpu_spike,80,70,0.875,0.054,"{""reroute_traffic"": 80}"
+memory_leak,79,72,0.911,0.054,"{""clear_cache"": 77, ""restart_container"": 1, ""throttle_requests"": 1}"
+network_partition,76,67,0.882,0.054,"{""reroute_traffic"": 76}"
+high_error_rate,78,66,0.846,0.054,"{""throttle_requests"": 74, ""reroute_traffic"": 4}"
+service_crash,78,70,0.897,0.054,"{""throttle_requests"": 78}"
+disk_overload,80,63,0.787,0.054,"{""increase_resources"": 80}"
+thread_exhaustion,80,60,0.75,0.054,"{""scale_replicas"": 79, ""clear_cache"": 1}"
