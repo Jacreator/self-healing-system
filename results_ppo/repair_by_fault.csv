@@ -1,0 +1,8 @@
+fault_type,repairs,successful,success_rate,mean_duration_s,actions
+cpu_spike,81,73,0.901,0.055,"{""restart_container"": 80, ""clear_cache"": 1}"
+memory_leak,77,70,0.909,0.054,"{""clear_cache"": 76, ""restart_container"": 1}"
+network_partition,82,73,0.89,0.055,"{""reroute_traffic"": 65, ""clear_cache"": 16, ""rollback_deployment"": 1}"
+high_error_rate,81,67,0.827,0.055,"{""clear_cache"": 33, ""throttle_requests"": 18, ""rollback_deployment"": 24, ""restart_container"": 6}"
+service_crash,79,64,0.81,0.055,"{""rollback_deployment"": 78, ""clear_cache"": 1}"
+disk_overload,81,62,0.765,0.055,"{""increase_resources"": 80, ""clear_cache"": 1}"
+thread_exhaustion,82,64,0.78,0.055,"{""scale_replicas"": 79, ""clear_cache"": 3}"
