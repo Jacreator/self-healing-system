@@ -244,10 +244,11 @@ def main():
             "complete_records": sum(complete(r) for r in audit_records),
         },
     }
-    for lib in ("tensorflow", "stable_baselines3", "torch", "gymnasium", "lime", "sklearn"):
+    from importlib.metadata import version, PackageNotFoundError
+    for lib in ("tensorflow", "stable-baselines3", "torch", "gymnasium", "lime", "scikit-learn"):
         try:
-            summary["environment"][lib] = __import__(lib).__version__
-        except Exception:
+            summary["environment"][lib] = version(lib)
+        except PackageNotFoundError:
             summary["environment"][lib] = "not installed"
 
     # ---------------- Save ----------------
