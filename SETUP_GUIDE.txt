@@ -1,0 +1,249 @@
+# SETUP GUIDE
+# Autonomous Self-Healing Software Architecture
+# Step-by-Step Instructions for Reuse
+# ============================================================
+
+## WHAT YOU NEED (Prerequisites)
+
+Before starting, install the following on your computer:
+
+1. **Python 3.10 or 3.11**
+   - Download: https://www.python.org/downloads/
+   - During install on Windows: tick "Add Python to PATH"
+   - Verify: open terminal/command prompt → type: python --version
+
+2. **Git** (optional, for version control)
+   - Download: https://git-scm.com/downloads
+
+3. **Kubernetes** (optional, for cloud deployment only)
+   - Desktop: https://www.docker.com/products/docker-desktop (includes kubectl)
+
+---
+
+## STEP 1: Extract the Project
+
+Unzip the downloaded file:
+
+    Windows: Right-click → Extract All
+    Mac/Linux: unzip self-healing-system.zip
+
+Navigate into the folder:
+
+    cd self-healing-system
+
+---
+
+## STEP 2: Create a Virtual Environment
+
+A virtual environment keeps this project's libraries separate from others.
+
+    Windows:
+        python -m venv venv
+        venv\Scripts\activate
+
+    Mac / Linux:
+        python3 -m venv venv
+        source venv/bin/activate
+
+You will see (venv) at the start of your terminal line — this means it is active.
+
+---
+
+## STEP 3: Install Required Libraries
+
+With the virtual environment active, run:
+
+    pip install -r requirements.txt
+
+This installs:
+- TensorFlow (deep learning for fault detection)
+- stable-baselines3 (PPO reinforcement learning)
+- FastAPI + uvicorn (REST API server)
+- LIME (explainability)
+- scikit-learn, numpy, pandas (data science)
+- And other utilities
+
+Installation takes 3–10 minutes depending on your internet speed.
+
+---
+
+## STEP 4: Train the Models (Optional but Recommended)
+
+Train the CNN-LSTM fault detector and PPO repair agent on synthetic data:
+
+    python run.py --train
+
+This will:
+- Generate synthetic system metric data (normal + fault scenarios)
+- Train the CNN-LSTM detection model (saved to models/detector.h5)
+- Train the PPO reinforcement learning agent (saved to models/repair_agent.zip)
+- Fit the LIME explainability engine
+
+Takes 5–20 minutes depending on your hardware.
+
+---
+
+## STEP 5: Start the API Server
+
+    python run.py
+
+Then open your web browser and go to:
+
+    http://localhost:8000/docs
+
+This opens the interactive API documentation (Swagger UI) where you can:
+- Submit system metrics
+- View fault alerts
+- See repair actions taken
+- Read LIME explanations
+- Check research metrics (F1, MTTR, precision, recall)
+
+---
+
+## STEP 6: Run a Demo Simulation
+
+To see the system detect and repair a fault automatically:
+
+    python run.py --simulate
+
+This will:
+1. Generate 150 steps of system metrics
+2. Inject a CPU spike fault at step 60
+3. Show alerts fired and repair actions taken
+4. Print a summary of Precision, Recall, F1, MTTR
+
+---
+
+## STEP 7: Run Tests
+
+To verify everything works correctly:
+
+    pip install pytest
+    pytest tests/ -v
+
+All tests should pass with green checkmarks.
+
+---
+
+## API ENDPOINTS REFERENCE
+
+Once the server is running (Step 5), you can use these endpoints:
+
+| Endpoint            | Method | Description                              |
+|---------------------|--------|------------------------------------------|
+| /                   | GET    | System info                              |
+| /health             | GET    | System health check                      |
+| /ingest             | POST   | Submit live system metrics               |
+| /alerts             | GET    | View recent fault alerts                 |
+| /repairs            | GET    | View recent repair actions               |
+| /explanations       | GET    | View LIME explanations                   |
+| /metrics            | GET    | Research metrics (F1, MTTR, etc.)        |
+| /metrics/bus        | GET    | OODA loop statistics                     |
+| /simulate           | POST   | Trigger a simulation (background)        |
+| /repair/manual      | POST   | Manually trigger a repair                |
+
+---
+
+## SENDING METRICS (Example using curl)
+
+Submit a metric reading:
+
+    curl -X POST http://localhost:8000/ingest \
+      -H "Content-Type: application/json" \
+      -d '{
+        "cpu_usage": 90.5,
+        "memory_usage": 55.0,
+        "network_latency": 22.0,
+        "error_rate": 2.1,
+        "request_rate": 200.0,
+        "disk_io": 50.0,
+        "thread_count": 80.0,
+        "gc_pause_ms": 5.0,
+        "connection_pool": 60.0,
+        "response_time_ms": 150.0,
+        "ground_truth_fault": false
+      }'
+
+Or use the /docs page for a visual interface.
+
+---
+
+## CONFIGURATION
+
+Edit config/settings.yaml to change:
+- Detection threshold (default 0.65)
+- Sequence length (default 50 timesteps)
+- RL algorithm (PPO or DQN)
+- API port (default 8000)
+- Logging level
+
+---
+
+## KUBERNETES DEPLOYMENT (Advanced)
+
+To deploy to a Kubernetes cluster:
+
+    # Build Docker image
+    docker build -t self-healing-system:1.0.0 .
+
+    # Apply manifests
+    kubectl apply -f k8s/deployment.yaml
+
+    # Check pods
+    kubectl get pods -n self-healing
+
+    # Get external URL
+    kubectl get svc -n self-healing
+
+---
+
+## TROUBLESHOOTING
+
+Problem: "ModuleNotFoundError"
+Solution: Make sure the virtual environment is active (you see (venv)) and run pip install -r requirements.txt again.
+
+Problem: "TensorFlow not available"
+Solution: The system falls back to RandomForest automatically. TensorFlow requires Python 3.10/3.11 and may need:
+    pip install tensorflow-cpu  (for CPU-only systems)
+
+Problem: Port 8000 already in use
+Solution: Edit config/settings.yaml → change api.port to 8001, then run again.
+
+Problem: Training is slow
+Solution: Use --simulate instead; it uses a small pre-trained model.
+
+---
+
+## PROJECT STRUCTURE
+
+self-healing-system/
+├── run.py                  ← START HERE
+├── requirements.txt        ← Libraries to install
+├── config/settings.yaml   ← All configuration
+├── src/
+│   ├── detector/           ← CNN-LSTM fault detection
+│   ├── repair/             ← PPO reinforcement learning repair
+│   ├── explainability/     ← LIME explanations
+│   ├── middleware/         ← OODA event bus
+│   ├── dashboard/          ← FastAPI REST API
+│   └── utils/              ← Data, metrics, config utilities
+├── tests/                  ← pytest test suite
+├── models/                 ← Trained model files (after training)
+├── logs/                   ← Audit logs
+├── k8s/                    ← Kubernetes deployment manifests
+└── Dockerfile              ← Docker container definition
+
+---
+
+## RESEARCH METRICS EXPLAINED
+
+After running the simulation, /metrics returns:
+
+- Precision   = TP / (TP + FP)   — How accurate are fault alerts?
+- Recall      = TP / (TP + FN)   — Are we catching all faults?
+- F1-Score    = harmonic mean of precision and recall
+- MTTD        = Mean Time to Detection (seconds)
+- MTTR        = Mean Time to Recovery (seconds)
+- Repair Rate = % of faults repaired without human intervention
+
+These directly map to the MSc proposal's evaluation objectives.

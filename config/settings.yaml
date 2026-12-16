@@ -1,0 +1,91 @@
+# config/settings.yaml
+# Self-Healing System Configuration
+
+system:
+  name: "Autonomous Self-Healing Architecture"
+  version: "1.0.0"
+  environment: "development"   # development | production
+
+# ──────────────────────────────────────────────
+# Fault Detector Configuration
+# ──────────────────────────────────────────────
+detector:
+  model_type: "cnn_lstm"       # cnn_lstm | lstm | cnn
+  sequence_length: 50          # timesteps per input window
+  features: 10                 # number of system metric features
+  hidden_units: 64
+  threshold: 0.65              # anomaly score threshold (0.0 – 1.0)
+  retrain_interval_hours: 24   # re-train every N hours
+  metrics:
+    - cpu_usage
+    - memory_usage
+    - network_latency
+    - error_rate
+    - request_rate
+    - disk_io
+    - thread_count
+    - gc_pause_ms
+    - connection_pool
+    - response_time_ms
+
+# ──────────────────────────────────────────────
+# Repair Coordinator (RL Agent) Configuration
+# ──────────────────────────────────────────────
+repair:
+  algorithm: "PPO"             # PPO | DQN
+  training_steps: 50000
+  learning_rate: 0.0003
+  gamma: 0.99                  # discount factor
+  max_repair_time_seconds: 30  # SLA target
+  actions:
+    - restart_container
+    - scale_replicas
+    - reroute_traffic
+    - clear_cache
+    - rollback_deployment
+    - throttle_requests
+    - increase_resources
+    - isolate_service
+
+# ──────────────────────────────────────────────
+# Explainability Engine Configuration
+# ──────────────────────────────────────────────
+explainability:
+  method: "lime"
+  num_samples: 100             # LIME perturbation samples
+  num_features: 5              # top features to explain
+  audit_log_path: "logs/audit.jsonl"
+
+# ──────────────────────────────────────────────
+# Middleware Bus Configuration
+# ──────────────────────────────────────────────
+middleware:
+  mode: "in_memory"            # in_memory | kafka
+  kafka_bootstrap_servers: "localhost:9092"
+  topics:
+    alerts: "fault-alerts"
+    repairs: "repair-actions"
+    metrics: "system-metrics"
+    audit:   "audit-log"
+  queue_max_size: 1000
+
+# ──────────────────────────────────────────────
+# API / Dashboard Configuration
+# ──────────────────────────────────────────────
+api:
+  host: "0.0.0.0"
+  port: 8000
+  reload: true
+  log_level: "info"
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8000"
+
+# ──────────────────────────────────────────────
+# Logging
+# ──────────────────────────────────────────────
+logging:
+  level: "INFO"
+  log_dir: "logs"
+  max_size_mb: 100
+  backup_count: 5
