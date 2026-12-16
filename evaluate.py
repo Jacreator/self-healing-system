@@ -134,11 +134,15 @@ def main():
         except Exception as e:  # e.g. the segmentation fault seen before is not catchable,
             print(f"[Eval] PPO load failed: {e}")  # but ordinary errors are
     xai = ExplainabilityEngine(audit_log_path=str(out / "audit_explanations.jsonl"))
-    if (out / "audit_explanations.jsonl").exists():
-        (out / "audit_explanations.jsonl").unlink()
+    # Start each run with empty log files so results from earlier runs are not mixed in
+    for name in ("audit_explanations.jsonl", "detections.jsonl"):
+        if (out / name).exists():
+            (out / name).unlink()
     if args.lime:
-        train_rows = generate_normal_metrics(2000, seed=args.seed + 1)
-        xai.fit(train_rows)
+        # Fit LIME on the same rows as run.py: the last step of each training window
+        from src.utils.data_generator import generate_training_dataset
+        X_all, _ = generate_training_dataset(n_normal=5000, n_faults_per_type=500)
+        xai.fit(X_all[: int(len(X_all) * 0.8), -1, :])
 
     det_rows, base_rows, rep_rows, audit_records, latencies = [], [], [], [], []
 
